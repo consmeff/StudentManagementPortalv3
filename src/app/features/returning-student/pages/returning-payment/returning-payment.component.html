@@ -285,10 +285,10 @@
         <small class="hint">Maximum of {{ flow.configuredMaxInstallments() | i18nPlural: paymentPluralMapping }} allowed across the full academic session</small>
         <small class="hint" *ngIf="flow.studentFeePlan()">Minimum amount: {{ minimumAmountHint() }}</small>
         <small class="hint" *ngIf="flow.studentFeePlan()">Maximum amount: {{ maximumAmountHint() }}</small>
-        <small class="hint" *ngIf="schoolFeePaymentHistory().length === 0">
+        <small class="hint" *ngIf="!hasPaidSchoolFeeInstallment()">
           First payment minimum is {{ minimumAmountHint() }}. You can pay more.
         </small>
-        <small class="hint" *ngIf="schoolFeePaymentHistory().length > 0">
+        <small class="hint" *ngIf="hasPaidSchoolFeeInstallment()">
           Suggested amount: {{ suggestedAmount() }}
         </small>
         <small class="hint hint-error" *ngIf="paymentValidationMessage()">{{ paymentValidationMessage() }}</small>
@@ -298,10 +298,10 @@
         <button pButton type="button" class="primary-btn" [disabled]="isProcessing() || !canSubmitPayment()" (click)="proceedToPayment()">
           {{ isProcessing() ? "Processing..." : "Continue to Payment" }}
         </button>
-        <button pButton type="button" class="secondary-btn" *ngIf="schoolFeePaymentHistory().length > 0" (click)="proceedToCourseRegistration()">
+        <button pButton type="button" class="secondary-btn" *ngIf="hasPaidSchoolFeeInstallment()" (click)="proceedToCourseRegistration()">
           Proceed to Course Registration
         </button>
-        <button pButton type="button" class="secondary-btn" *ngIf="schoolFeePaymentHistory().length > 0" (click)="downloadSchoolFeeReceipt()"
+        <button pButton type="button" class="secondary-btn" *ngIf="hasPaidSchoolFeeInstallment()" (click)="downloadSchoolFeeReceipt()"
                 [disabled]="receiptDownloads.activeDownloadKey() !== null">
           Download Receipt
         </button>

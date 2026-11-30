@@ -15,7 +15,6 @@ import { buildPaymentReceiptVerificationPath } from '../../../../utility/payment
   selector: 'app-admitted-payment',
   standalone: true,
   imports: [CommonModule, TraceabilityModule],
-  providers: [MessageService],
   templateUrl: './admitted-payment.component.html',
   styleUrl: './admitted-payment.component.scss'
 })
@@ -39,6 +38,8 @@ export class AdmittedPaymentComponent implements OnInit {
   readonly amountToPay = signal('');
 
   readonly paymentHistory = computed(() => this.flow.schoolFeePayments());
+
+  readonly hasPaidSchoolFeeInstallment = computed(() => this.flow.schoolFeePaymentCount() > 0);
 
   readonly totalPaid = computed(() => this.formatNaira(this.flow.paidSchoolFees()));
 

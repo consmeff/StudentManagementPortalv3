@@ -37,7 +37,7 @@ export class PaymentReceiptService {
   }
 
   downloadReceiptsForPaymentType(paymentTypeKeyword: string, options: { latestOnly: boolean }): void {
-    const normalizedKeyword = paymentTypeKeyword.trim().toLowerCase();
+    const normalizedKeyword = this.normalizePaymentType(paymentTypeKeyword);
     if (normalizedKeyword.length === 0 || this.activeDownloadKey() !== null) {
       return;
     }
@@ -62,8 +62,20 @@ export class PaymentReceiptService {
 
   private fetchAndSaveReceipt(referenceId: string): Observable<HttpResponse<Blob>> {
     return this.appService.getPaymentReceipt(referenceId).pipe(
-      tap((response) => this.saveReceipt(response, referenceId))
+      tap((response) => this.saveReceipt(response, referenceId)),
+      catchError(() => {
+        this.warnDownloadFailed(referenceId);
+        return EMPTY;
+      })
     );
+  }
+
+  private warnDownloadFailed(referenceId: string): void {
+    this.messageService.add({
+      severity: 'error',
+      summary: PAYMENT_RECEIPT_DOWNLOAD.toastSummary,
+      detail: `${PAYMENT_RECEIPT_DOWNLOAD.downloadFailedDetail} ${referenceId}.`
+    });
   }
 
   private saveReceipt(response: HttpResponse<Blob>, referenceId: string): void {
@@ -97,7 +109,14 @@ export class PaymentReceiptService {
   private isCompletedPaymentOfType(payment: PaymentHistoryItem, normalizedKeyword: string): boolean {
     return payment.ref_id.trim().length > 0
       && isSuccessfulPaymentStatus(payment.status)
-      && payment.payment_type.toLowerCase().includes(normalizedKeyword);
+      && this.normalizePaymentType(payment.payment_type).includes(normalizedKeyword);
+  }
+
+  private normalizePaymentType(paymentType: string): string {
+    return paymentType
+      .toLowerCase()
+      .replace(PAYMENT_RECEIPT_DOWNLOAD.paymentTypeSeparatorPattern, PAYMENT_RECEIPT_DOWNLOAD.paymentTypeSeparatorReplacement)
+      .trim();
   }
 
   private warnWhenNothingToDownload(referenceIds: ReadonlyArray<string>): void {

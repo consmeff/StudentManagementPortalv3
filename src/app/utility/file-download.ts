@@ -2,6 +2,7 @@ import { HttpResponse } from '@angular/common/http';
 
 const CONTENT_DISPOSITION_HEADER = 'content-disposition';
 const FILE_NAME_PATTERN = /filename\*?=(?:UTF-8''|")?([^";]+)/i;
+const OBJECT_URL_REVOKE_DELAY_MS = 1000;
 
 export function downloadBlobResponse(response: HttpResponse<Blob>, fallbackFileName: string): boolean {
   const fileContent = response.body;
@@ -30,7 +31,10 @@ export function downloadBlob(blob: Blob, fileName: string): void {
 
   downloadAnchor.href = objectUrl;
   downloadAnchor.download = fileName;
+  downloadAnchor.hidden = true;
+  globalThis.document.body.appendChild(downloadAnchor);
   downloadAnchor.click();
+  downloadAnchor.remove();
 
-  URL.revokeObjectURL(objectUrl);
+  globalThis.setTimeout(() => URL.revokeObjectURL(objectUrl), OBJECT_URL_REVOKE_DELAY_MS);
 }

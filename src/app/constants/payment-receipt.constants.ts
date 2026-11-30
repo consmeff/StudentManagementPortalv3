@@ -62,7 +62,10 @@ export const PAYMENT_RECEIPT_DOWNLOAD = {
   lookupOrdering: '-created_at',
   toastSummary: 'Receipt',
   emptyFileDetail: 'The receipt file for this payment is not available yet.',
-  noCompletedPaymentsDetail: 'No completed payment was found to generate a receipt for.'
+  noCompletedPaymentsDetail: 'No completed payment was found to generate a receipt for.',
+  downloadFailedDetail: 'We could not download the receipt for payment reference',
+  paymentTypeSeparatorPattern: /[\s_-]+/g,
+  paymentTypeSeparatorReplacement: ' '
 } as const;
 
 export const PAYMENT_TYPE_KEYWORDS = {

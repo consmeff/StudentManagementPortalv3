@@ -220,7 +220,8 @@ export class ApplicationService {
   getPaymentReceipt(refId: string): Observable<HttpResponse<Blob>> {
     return this.http.get(`${this.paymentsEndpoint}/${encodeURIComponent(refId)}/receipt`, {
       observe: 'response',
-      responseType: 'blob'
+      responseType: 'blob',
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
     });
   }
 
