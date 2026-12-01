@@ -21,7 +21,6 @@ const RETURNING_SCHOOL_FEE_FLOW = 'school-fee';
   selector: 'app-returning-payment',
   standalone: true,
   imports: [CommonModule, FormsModule, TraceabilityModule],
-  providers: [MessageService],
   templateUrl: './returning-payment.component.html',
   styleUrl: './returning-payment.component.scss'
 })
@@ -55,6 +54,8 @@ export class ReturningPaymentComponent implements OnInit {
   readonly hasPendingSchoolFeePayment = computed(() => this.flow.schoolFeesRemaining() > 0);
 
   readonly schoolFeePaymentHistory = computed(() => this.flow.schoolFeeInstallments());
+
+  readonly hasPaidSchoolFeeInstallment = computed(() => this.flow.schoolFeePaymentCount() > 0);
 
   readonly paymentHistory = computed(() =>
     [...this.flow.paymentHistory()].sort((left, right) => right.paidAt.getTime() - left.paidAt.getTime())
