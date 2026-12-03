@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { ADMITTED_PAYMENT_ROUTES } from '../../constants/admitted-flow.constants';
+import { PaymentComponent } from '../../pages/payment/payment.component';
 import { featureAccessGuard } from '../../services/feature-access.guard';
 import { AdmittedAcceptancePaymentComponent } from './pages/admitted-acceptance-payment/admitted-acceptance-payment.component';
 import { AdmittedCoursesComponent } from './pages/admitted-courses/admitted-courses.component';
@@ -29,6 +31,12 @@ export default [
   {
     path: 'payment',
     component: AdmittedPaymentComponent,
+    canActivate: [featureAccessGuard],
+    data: { feature: 'payment' }
+  },
+  {
+    path: ADMITTED_PAYMENT_ROUTES.paymentHistoryPath,
+    component: PaymentComponent,
     canActivate: [featureAccessGuard],
     data: { feature: 'payment' }
   },

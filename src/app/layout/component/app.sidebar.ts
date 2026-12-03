@@ -301,6 +301,7 @@ export class AppSidebar {
                 this.createNavItem('Dashboard', 'pi pi-th-large', `${baseUrl}/dashboard`, 'dashboard'),
                 this.createNavItem('Profile', 'pi pi-user', `${baseUrl}/profile`, 'profile'),
                 this.createNavItem('Payments', 'pi pi-credit-card', `${baseUrl}/payment`, 'payment'),
+                this.createNavItem('Payment History', 'pi pi-receipt', `${baseUrl}/payment-history`, 'payment'),
                 this.createNavItem('Courses', 'pi pi-book', `${baseUrl}/courses`, 'courses')
             ];
         } else if (activePortal === 'returning') {

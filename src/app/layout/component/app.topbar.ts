@@ -171,6 +171,9 @@ export class AppTopbar implements OnDestroy {
         if (url.includes('/hostel')) {
             return 'Hostel';
         }
+        if (url.includes('/payment-history')) {
+            return 'Payment History';
+        }
         if (url.includes('/payment')) {
             return 'Payments';
         }

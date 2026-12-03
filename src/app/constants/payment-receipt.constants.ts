@@ -64,6 +64,9 @@ export const PAYMENT_RECEIPT_DOWNLOAD = {
   emptyFileDetail: 'The receipt file for this payment is not available yet.',
   noCompletedPaymentsDetail: 'No completed payment was found to generate a receipt for.',
   downloadFailedDetail: 'We could not download the receipt for payment reference',
+  tuitionReceiptDownloadKey: 'tuition-receipt',
+  tuitionReceiptFileName: 'tuition-receipt',
+  tuitionReceiptFailedDetail: 'We could not download your full tuition receipt. Please try again shortly.',
   paymentTypeSeparatorPattern: /[\s_-]+/g,
   paymentTypeSeparatorReplacement: ' '
 } as const;

@@ -54,6 +54,8 @@ export class ApplicationService {
 
   private readonly payStudentFeeEndpoint = `${this.apiRoot}/api/v1/students/pay-fee`;
 
+  private readonly tuitionReceiptEndpoint = `${this.apiRoot}/api/v1/students/tuition-receipt`;
+
   private readonly acceptanceFeeEndpoint = `${this.apiRoot}/api/v1/applicants/acceptance-fee`;
 
   private readonly changePasswordEndpoint = `${this.apiRoot}/password/change`;
@@ -219,6 +221,17 @@ export class ApplicationService {
 
   getPaymentReceipt(refId: string): Observable<HttpResponse<Blob>> {
     return this.http.get(`${this.paymentsEndpoint}/${encodeURIComponent(refId)}/receipt`, {
+      observe: 'response',
+      responseType: 'blob',
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
+    });
+  }
+
+  getTuitionReceipt(sessionId: string | null = null): Observable<HttpResponse<Blob>> {
+    const params = sessionId ? new HttpParams().set('session', sessionId) : new HttpParams();
+
+    return this.http.get(this.tuitionReceiptEndpoint, {
+      params,
       observe: 'response',
       responseType: 'blob',
       context: new HttpContext().set(SKIP_ERROR_TOAST, true)
