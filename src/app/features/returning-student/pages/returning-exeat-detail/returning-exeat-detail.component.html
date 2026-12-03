@@ -1,0 +1,86 @@
+<div class="hostel-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ copy.exeatDetailTitle }}</h1>
+      @if (exeat(); as currentExeat) {
+        <p class="page-subtitle">{{ currentExeat.exeat_type_display }} • {{ currentExeat.hostel.name }}</p>
+      }
+    </div>
+    <div class="header-actions">
+      <app-button variant="outline" iconClass="pi pi-arrow-left" (buttonClick)="backToExeats()">{{ copy.backToExeats }}</app-button>
+      @if (exeat(); as currentExeat) {
+        @if (canCancel()) {
+          <app-button
+            variant="danger"
+            [outline]="true"
+            iconClass="pi pi-times"
+            [disabled]="cancellation.cancellingExeatId() !== null"
+            (buttonClick)="cancelExeat()"
+          >
+            {{ cancellation.isCancelling(currentExeat) ? copy.cancelling : copy.cancel }}
+          </app-button>
+        }
+      }
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <section class="page-card"><p class="muted-text">{{ copy.loading }}</p></section>
+  } @else if (exeat(); as currentExeat) {
+    <section class="page-card">
+      <div class="record-header">
+        @if (stageBadge(); as badge) {
+          <app-status-indicator [text]="badge.label" [tone]="badge.tone" [pill]="true"></app-status-indicator>
+        }
+        <span class="muted-text">Applied {{ currentExeat.created_at | date: dateFormats.dateTime }}</span>
+      </div>
+
+      <dl class="record-details">
+        <div><dt>Leaving</dt><dd>{{ currentExeat.depart_at | date: dateFormats.dateTime }}</dd></div>
+        <div><dt>Returning</dt><dd>{{ currentExeat.return_at | date: dateFormats.dateTime }}</dd></div>
+        <div><dt>Destination</dt><dd>{{ currentExeat.destination }}</dd></div>
+        <div><dt>Your phone</dt><dd>{{ currentExeat.contact_phone }}</dd></div>
+        <div><dt>Guardian</dt><dd>{{ currentExeat.guardian_name || emptyValue }}</dd></div>
+        <div><dt>Guardian phone</dt><dd>{{ currentExeat.guardian_phone || emptyValue }}</dd></div>
+        <div class="full-width"><dt>Reason</dt><dd>{{ currentExeat.reason }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="page-card">
+      <h2 class="section-title">{{ copy.reviewTitle }}</h2>
+      <dl class="record-details">
+        <div><dt>Reviewed by</dt><dd>{{ currentExeat.reviewed_by_name || emptyValue }}</dd></div>
+        <div>
+          <dt>Reviewed on</dt>
+          <dd>{{ currentExeat.reviewed_at ? (currentExeat.reviewed_at | date: dateFormats.dateTime) : emptyValue }}</dd>
+        </div>
+        <div>
+          <dt>Signed out</dt>
+          <dd>{{ currentExeat.signed_out_at ? (currentExeat.signed_out_at | date: dateFormats.dateTime) : emptyValue }}</dd>
+        </div>
+        <div>
+          <dt>Signed back in</dt>
+          <dd>{{ currentExeat.returned_at ? (currentExeat.returned_at | date: dateFormats.dateTime) : emptyValue }}</dd>
+        </div>
+        @if (currentExeat.review_note) {
+          <div class="full-width"><dt>Warden's note</dt><dd>{{ currentExeat.review_note }}</dd></div>
+        }
+      </dl>
+    </section>
+
+    <section class="page-card">
+      <h2 class="section-title">{{ copy.nightsExcusedTitle }}</h2>
+      <ul class="night-list">
+        @for (night of nightsExcused(); track night) {
+          <li class="night-chip">{{ night | date: dateFormats.date }}</li>
+        } @empty {
+          <li class="muted-text">{{ copy.noNightsExcused }}</li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <section class="page-card">
+      <p class="muted-text">{{ loadError() }}</p>
+    </section>
+  }
+</div>

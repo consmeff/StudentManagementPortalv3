@@ -1,129 +1,100 @@
-<div class="returning-hostel-page">
-  <h1>{{ state() === 'allocated' ? 'My room' : 'Hostel modification request' }}</h1>
-  <p>{{ flow.studentName() }} • {{ flow.session() }} • {{ flow.level() }}</p>
+<div class="hostel-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ copy.hostelTitle }}</h1>
+      <p class="page-subtitle">{{ copy.hostelSubtitle }}</p>
+    </div>
+    <div class="header-actions">
+      <app-button variant="outline" iconClass="pi pi-calendar" (buttonClick)="openExeats()">{{ copy.manageExeats }}</app-button>
+      <app-button iconClass="pi pi-arrow-right-arrow-left" [disabled]="!canRequestMove()" (buttonClick)="openMoveDialog()">
+        {{ copy.requestMove }}
+      </app-button>
+    </div>
+  </header>
 
-  <section *ngIf="flow.loadingHostelAllocation()" class="state-card">
-    <div class="state-icon">🏢</div>
-    <h2>Loading hostel allocation</h2>
-    <p>Fetching your current hostel details.</p>
-  </section>
-
-  <ng-container *ngIf="!flow.loadingHostelAllocation()" [ngSwitch]="state()">
-    <section *ngSwitchCase="'request'" class="application-form">
-      <div class="current-allocation-card">
-        <h2>Current room allocation</h2>
-        <div class="current-allocation-grid">
-          <div><small>Hostel Name</small><strong>{{ flow.hostelAllocation().hostelName }}</strong></div>
-          <div><small>Hostel Block</small><strong>{{ flow.hostelAllocation().block }}</strong></div>
-          <div><small>Room Number</small><strong>{{ flow.hostelAllocation().roomNumber }}</strong></div>
-          <div><small>Your Bed</small><strong>{{ flow.hostelAllocation().bed }}</strong></div>
+  <section class="page-card">
+    @if (isLoadingAllocation()) {
+      <p class="muted-text">{{ copy.loading }}</p>
+    } @else if (allocation(); as currentAllocation) {
+      <div class="detail-grid">
+        <div class="detail-item">
+          <small>Hall</small>
+          <strong>{{ currentAllocation.hostel.name }}</strong>
+          @if (currentAllocation.hostel.gender) {
+            <span class="gender-badge">{{ currentAllocation.hostel.gender }}</span>
+          }
+        </div>
+        <div class="detail-item">
+          <small>Room</small>
+          <strong>{{ currentAllocation.room_number }}</strong>
+        </div>
+        <div class="detail-item">
+          <small>Bed</small>
+          <strong>{{ currentAllocation.bed_number }}</strong>
+        </div>
+        <div class="detail-item">
+          <small>Assigned on</small>
+          <strong>{{ currentAllocation.created_at | date: dateFormats.date }}</strong>
         </div>
       </div>
-
-      <div class="form-field">
-        <label>Academic Session</label>
-        <select [ngModel]="draft().academicSession" (ngModelChange)="updateField('academicSession', $event)">
-          <option [ngValue]="''">Select session</option>
-          <option *ngFor="let item of flow.hostelSessionOptions()" [ngValue]="item">{{ item }}</option>
-        </select>
+      @if (hasPendingRequest()) {
+        <p class="info-note">{{ copy.pendingRequestNote }}</p>
+      }
+    } @else {
+      <div class="empty-state">
+        <i class="pi pi-building empty-icon" aria-hidden="true"></i>
+        <h2>{{ copy.noAllocationTitle }}</h2>
+        <p>{{ copy.noAllocationDetail }}</p>
       </div>
+    }
+  </section>
 
-      <div class="form-field">
-        <label>Preferred Hostel</label>
-        <select [ngModel]="draft().preferredHostel" (ngModelChange)="updateField('preferredHostel', $event)">
-          <option [ngValue]="''">Select hostel</option>
-          <option *ngFor="let item of flow.availableHostels()" [ngValue]="item.id">
-            {{ item.name }}<ng-container *ngIf="item.roomCount > 0"> ({{ item.roomCount }} rooms)</ng-container>
-          </option>
-        </select>
-        <small *ngIf="flow.loadingHostelOptions()">Loading available hostels...</small>
-      </div>
+  <section class="page-card">
+    <h2 class="section-title">{{ copy.requestsTitle }}</h2>
 
-      <div class="form-field">
-        <label>Preferred Room</label>
-        <select
-          [disabled]="!draft().preferredHostel || flow.availableRoomOptions().length === 0"
-          [ngModel]="draft().preferredBlock"
-          (ngModelChange)="updateField('preferredBlock', $event)"
-        >
-          <option [ngValue]="''">Select room</option>
-          <option *ngFor="let item of flow.availableRoomOptions()" [ngValue]="item.value">{{ item.label }}</option>
-        </select>
-        <small *ngIf="draft().preferredHostel && flow.selectedHostelOption()?.roomCount">
-          {{ flow.selectedHostelOption()?.roomCount }} rooms available
-        </small>
-      </div>
+    @if (isLoadingRequests()) {
+      <p class="muted-text">{{ copy.loading }}</p>
+    } @else {
+      <ul class="record-list">
+        @for (request of requests(); track request.id) {
+          <li class="record-item">
+            <div class="record-header">
+              <app-status-indicator [text]="statusBadge(request).label" [tone]="statusBadge(request).tone" [pill]="true"></app-status-indicator>
+              <span class="muted-text">{{ request.created_at | date: dateFormats.dateTime }}</span>
+            </div>
 
-      <div class="form-field">
-        <label>Special Needs Request (optional)</label>
-        <textarea
-          rows="4"
-          [ngModel]="draft().specialNeeds"
-          (ngModelChange)="updateField('specialNeeds', $event)"
-        ></textarea>
-      </div>
+            <dl class="record-details">
+              <div><dt>From</dt><dd>{{ currentPlace(request) }}</dd></div>
+              <div><dt>Preferred</dt><dd>{{ preferredPlace(request) }}</dd></div>
+              @if (request.allocated) {
+                <div><dt>Moved to</dt><dd>{{ allocatedPlace(request) }}</dd></div>
+              }
+              <div class="full-width"><dt>Reason</dt><dd>{{ request.reason }}</dd></div>
+              @if (request.review_note) {
+                <div class="full-width"><dt>Hostel office note</dt><dd>{{ request.review_note }}</dd></div>
+              }
+            </dl>
 
-      <div class="acknowledgement">
-        <h3>Acknowledgement</h3>
-        <p>
-          By submitting this modification request you agree to abide by the CONSMMEFS Hostel Rules and Regulations,
-          including but not limited to no guests after 10 PM, no cooking in rooms, quiet hours from 11 PM to 6 AM,
-          and no damage to hostel property. Room changes remain subject to approval and bed-space availability.
-        </p>
-        <label class="agree-check">
-          <input
-            type="checkbox"
-            [checked]="draft().acknowledged"
-            (change)="updateField('acknowledged', $any($event.target).checked)"
-          />
-          <span>I have read and agree to the hostel rules and modification terms</span>
-        </label>
-      </div>
-
-      <div class="actions split">
-        <app-button variant="outline" (buttonClick)="backToRoom()">Cancel</app-button>
-        <app-button [disabled]="!canSubmit() || isSubmitting()" (buttonClick)="submit()">
-          {{ isSubmitting() ? 'Please wait...' : 'Submit Modification Request' }}
-        </app-button>
-      </div>
-    </section>
-
-    <section *ngSwitchCase="'pending'" class="state-card">
-      <div class="state-icon">🏢⏱️</div>
-      <h2>Hostel change request pending</h2>
-      <p>
-        Your hostel modification request has been submitted and is currently under review.
-        Room reassignment depends on approval and available bed spaces. You will be notified once a decision has been made.
-      </p>
-      <div class="actions split">
-        <app-button variant="outline" (buttonClick)="backToRoom()">View Current Room</app-button>
-      </div>
-    </section>
-
-    <section *ngSwitchCase="'allocated'" class="allocated-card">
-      <div class="student-grid">
-        <div><small>Student Name</small><strong>{{ flow.studentName() }}</strong></div>
-        <div><small>Matric Number</small><strong>{{ flow.matricNo() }}</strong></div>
-        <div><small>Current Level</small><strong>{{ flow.level() }}</strong></div>
-        <div><small>program</small><strong>{{ flow.program() }}</strong></div>
-        <div><small>Academic Session</small><strong>{{ flow.session() }}</strong></div>
-        <div><small>Semester</small><strong>First</strong></div>
-      </div>
-
-      <div class="hostel-details">
-        <h3>HOSTEL DETAILS</h3>
-        <div><small>Hostel Name</small><strong>{{ flow.hostelAllocation().hostelName }}</strong></div>
-        <div><small>Hostel Block</small><strong>{{ flow.hostelAllocation().block }}</strong></div>
-        <div><small>Room number</small><strong>{{ flow.hostelAllocation().roomNumber }}</strong></div>
-        <div><small>Floor</small><strong>{{ flow.hostelAllocation().floor }}</strong></div>
-        <div><small>Room type</small><strong>{{ flow.hostelAllocation().roomType }}</strong></div>
-        <div><small>Your bed</small><strong>{{ flow.hostelAllocation().bed }}</strong></div>
-      </div>
-
-      <div class="actions split">
-        <app-button variant="outline" iconClass="pi pi-print" (buttonClick)="printHostelSlip()">Print Hostel Slip</app-button>
-        <app-button variant="outline" iconClass="pi pi-send" (buttonClick)="startRequest()">Request Hostel Change</app-button>
-      </div>
-    </section>
-  </ng-container>
+            @if (canCancel(request)) {
+              <div class="record-actions">
+                <app-button
+                  variant="danger"
+                  [outline]="true"
+                  iconClass="pi pi-times"
+                  [disabled]="cancellingRequestId() !== null"
+                  (buttonClick)="cancelRequest(request)"
+                >
+                  {{ cancellingRequestId() === request.id ? copy.cancelling : copy.cancel }}
+                </app-button>
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="muted-text">{{ copy.noRequests }}</li>
+        }
+      </ul>
+    }
+  </section>
 </div>
+
+<app-move-request-dialog [(visible)]="isMoveDialogVisible" (requestCreated)="onRequestCreated($event)"></app-move-request-dialog>

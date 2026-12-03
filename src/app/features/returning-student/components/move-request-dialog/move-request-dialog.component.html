@@ -1,0 +1,82 @@
+<p-dialog
+  [header]="copy.moveDialogTitle"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="dialogStyle"
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+>
+  <form class="hostel-form" (ngSubmit)="submit()">
+    <p class="form-intro">{{ copy.moveDialogIntro }}</p>
+
+    <div class="form-field">
+      <label for="move-reason">Reason <span class="required-mark">*</span></label>
+      <textarea
+        id="move-reason"
+        name="reason"
+        rows="4"
+        [ngModel]="draft().reason"
+        (ngModelChange)="updateReason($event)"
+        [class.field-error]="!!reasonError()"
+      ></textarea>
+      @if (reasonError()) {
+        <small class="error-text">{{ reasonError() }}</small>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="move-hostel">Preferred hall</label>
+      <select id="move-hostel" name="hostel" [ngModel]="draft().hostelId" (ngModelChange)="selectHostel($event)">
+        <option [ngValue]="null">{{ copy.noPreference }}</option>
+        @for (hostel of hostels(); track hostel.id) {
+          <option [ngValue]="hostel.id">{{ hostel.name }} ({{ hostel.available_beds }} free)</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="move-room">Preferred room</label>
+      <select
+        id="move-room"
+        name="room"
+        [disabled]="draft().hostelId === null"
+        [ngModel]="draft().roomId"
+        (ngModelChange)="selectRoom($event)"
+      >
+        <option [ngValue]="null">{{ copy.noPreference }}</option>
+        @for (room of rooms(); track room.id) {
+          <option [ngValue]="room.id" [disabled]="room.available_beds === 0">
+            Room {{ room.room_number }} ({{ room.available_beds }} free)
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="move-bed">Preferred bed</label>
+      <select
+        id="move-bed"
+        name="bed"
+        [disabled]="draft().roomId === null"
+        [ngModel]="draft().bedId"
+        (ngModelChange)="selectBed($event)"
+      >
+        <option [ngValue]="null">{{ copy.noPreference }}</option>
+        @for (bed of beds(); track bed.id) {
+          <option [ngValue]="bed.id">Bed {{ bed.bed_number }}</option>
+        }
+      </select>
+      @if (isLoadingPicker()) {
+        <small class="hint-text">{{ copy.loading }}</small>
+      }
+    </div>
+
+    <div class="dialog-actions">
+      <app-button variant="outline" (buttonClick)="close()">{{ copy.close }}</app-button>
+      <app-button type="submit" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? copy.submitting : copy.submit }}
+      </app-button>
+    </div>
+  </form>
+</p-dialog>

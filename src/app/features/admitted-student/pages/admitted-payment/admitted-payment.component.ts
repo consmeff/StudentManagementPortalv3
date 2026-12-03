@@ -6,7 +6,7 @@ import { AdmittedFlowService } from '../../admitted-flow.service';
 import { TraceabilityModule } from '../../../../shared/traceability.module';
 import { PaymentWorkflowService } from '../../../../services/payment-workflow.service';
 import { PaymentReceiptService } from '../../../../services/payment-receipt.service';
-import { PAYMENT_TYPE_KEYWORDS } from '../../../../constants/payment-receipt.constants';
+import { ADMITTED_PAYMENT_ROUTES } from '../../../../constants/admitted-flow.constants';
 import { INSTALLMENT_PLURAL_MAPPING, PAYMENT_PLURAL_MAPPING } from '../../../../constants/payment-page.constants';
 import { buildStudentFeePaymentPayloadForAmount } from '../../../../utility/student-fees-plan';
 import { buildPaymentReceiptVerificationPath } from '../../../../utility/payment-receipt-url';
@@ -123,13 +123,16 @@ export class AdmittedPaymentComponent implements OnInit {
     this.router.navigateByUrl('/admitted/courses').catch(() => {});
   }
 
-  downloadReceipt(referenceNo?: string): void {
-    if (referenceNo) {
-      this.receiptDownloads.downloadReceipt(referenceNo);
-      return;
-    }
+  downloadReceipt(referenceNo: string): void {
+    this.receiptDownloads.downloadReceipt(referenceNo);
+  }
 
-    this.receiptDownloads.downloadReceiptsForPaymentType(PAYMENT_TYPE_KEYWORDS.schoolFees, { latestOnly: false });
+  downloadFullReceipt(): void {
+    this.receiptDownloads.downloadTuitionReceipt();
+  }
+
+  openPaymentHistory(): void {
+    this.router.navigateByUrl(ADMITTED_PAYMENT_ROUTES.paymentHistoryUrl).catch(() => {});
   }
 
   viewReceipt(referenceNo: string): void {

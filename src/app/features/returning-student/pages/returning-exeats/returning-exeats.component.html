@@ -1,0 +1,86 @@
+<div class="hostel-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ copy.exeatsTitle }}</h1>
+      <p class="page-subtitle">{{ copy.exeatsSubtitle }}</p>
+    </div>
+    <div class="header-actions">
+      <app-button variant="outline" iconClass="pi pi-arrow-left" (buttonClick)="backToHostel()">{{ copy.backToHostel }}</app-button>
+      <app-button iconClass="pi pi-plus" (buttonClick)="openApplyDialog()">{{ copy.applyForExeat }}</app-button>
+    </div>
+  </header>
+
+  <section class="page-card">
+    <div class="filter-bar">
+      <label for="exeat-stage-filter">Stage</label>
+      <select
+        id="exeat-stage-filter"
+        [disabled]="isLoading()"
+        [ngModel]="selectedStage()"
+        (ngModelChange)="filterByStage($event)"
+      >
+        @for (option of stageFilterOptions; track option.label) {
+          <option [ngValue]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    @if (isLoading()) {
+      <p class="muted-text">{{ copy.loading }}</p>
+    } @else {
+      <ul class="record-list">
+        @for (exeat of exeats(); track exeat.id) {
+          <li class="record-item">
+            <div class="record-header">
+              <div class="record-title">
+                <strong>{{ exeat.exeat_type_display }}</strong>
+                <app-status-indicator [text]="stageBadge(exeat).label" [tone]="stageBadge(exeat).tone" [pill]="true"></app-status-indicator>
+              </div>
+              <span class="muted-text">Applied {{ exeat.created_at | date: dateFormats.date }}</span>
+            </div>
+
+            <dl class="record-details">
+              <div><dt>Leaving</dt><dd>{{ exeat.depart_at | date: dateFormats.dateTime }}</dd></div>
+              <div><dt>Returning</dt><dd>{{ exeat.return_at | date: dateFormats.dateTime }}</dd></div>
+              <div><dt>Destination</dt><dd>{{ exeat.destination }}</dd></div>
+              @if (exeat.review_note) {
+                <div class="full-width"><dt>Warden's note</dt><dd>{{ exeat.review_note }}</dd></div>
+              }
+            </dl>
+
+            <div class="record-actions">
+              @if (canCancel(exeat)) {
+                <app-button
+                  variant="danger"
+                  [outline]="true"
+                  iconClass="pi pi-times"
+                  [disabled]="cancellation.cancellingExeatId() !== null"
+                  (buttonClick)="cancelExeat(exeat)"
+                >
+                  {{ cancellation.isCancelling(exeat) ? copy.cancelling : copy.cancel }}
+                </app-button>
+              }
+              <app-button variant="outline" iconClass="pi pi-eye" (buttonClick)="openExeat(exeat)">View details</app-button>
+            </div>
+          </li>
+        } @empty {
+          <li class="muted-text">{{ copy.noExeats }}</li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (!isLoading() && totalExeats() > 0) {
+    <app-pagination
+      [currentPage]="currentPage()"
+      [totalPages]="totalPages()"
+      [totalItems]="totalExeats()"
+      [pageSize]="pageSize()"
+      [disabled]="isLoading()"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="updatePageSize($event)"
+    ></app-pagination>
+  }
+</div>
+
+<app-exeat-application-dialog [(visible)]="isApplyDialogVisible" (exeatCreated)="onExeatCreated()"></app-exeat-application-dialog>

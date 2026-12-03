@@ -36,6 +36,22 @@ export class PaymentReceiptService {
     this.runDownload(trimmedReferenceId, this.fetchAndSaveReceipt(trimmedReferenceId));
   }
 
+  downloadTuitionReceipt(sessionId: string | null = null): void {
+    if (this.activeDownloadKey() !== null) {
+      return;
+    }
+
+    const tuitionReceiptDownload = this.appService.getTuitionReceipt(sessionId).pipe(
+      tap((response) => this.saveFile(response, this.buildFileName(PAYMENT_RECEIPT_DOWNLOAD.tuitionReceiptFileName))),
+      catchError(() => {
+        this.warnTuitionReceiptFailed();
+        return EMPTY;
+      })
+    );
+
+    this.runDownload(PAYMENT_RECEIPT_DOWNLOAD.tuitionReceiptDownloadKey, tuitionReceiptDownload);
+  }
+
   downloadReceiptsForPaymentType(paymentTypeKeyword: string, options: { latestOnly: boolean }): void {
     const normalizedKeyword = this.normalizePaymentType(paymentTypeKeyword);
     if (normalizedKeyword.length === 0 || this.activeDownloadKey() !== null) {
@@ -62,7 +78,7 @@ export class PaymentReceiptService {
 
   private fetchAndSaveReceipt(referenceId: string): Observable<HttpResponse<Blob>> {
     return this.appService.getPaymentReceipt(referenceId).pipe(
-      tap((response) => this.saveReceipt(response, referenceId)),
+      tap((response) => this.saveFile(response, this.buildFileName(`payment-receipt-${referenceId}`))),
       catchError(() => {
         this.warnDownloadFailed(referenceId);
         return EMPTY;
@@ -78,11 +94,20 @@ export class PaymentReceiptService {
     });
   }
 
-  private saveReceipt(response: HttpResponse<Blob>, referenceId: string): void {
-    const saved = downloadBlobResponse(
-      response,
-      `payment-receipt-${referenceId}.${PAYMENT_PAGE_CONFIG.defaultReceiptExtension}`
-    );
+  private warnTuitionReceiptFailed(): void {
+    this.messageService.add({
+      severity: 'error',
+      summary: PAYMENT_RECEIPT_DOWNLOAD.toastSummary,
+      detail: PAYMENT_RECEIPT_DOWNLOAD.tuitionReceiptFailedDetail
+    });
+  }
+
+  private buildFileName(baseName: string): string {
+    return `${baseName}.${PAYMENT_PAGE_CONFIG.defaultReceiptExtension}`;
+  }
+
+  private saveFile(response: HttpResponse<Blob>, fallbackFileName: string): void {
+    const saved = downloadBlobResponse(response, fallbackFileName);
 
     if (!saved) {
       this.messageService.add({

@@ -1,93 +1,158 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
+import { Component, DestroyRef, OnInit, computed, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
+import { EMPTY } from 'rxjs';
+import { catchError, finalize } from 'rxjs/operators';
+
+import {
+  HOSTEL_DATE_FORMATS,
+  HOSTEL_MESSAGES,
+  HOSTEL_PAGE_CONFIG,
+  HOSTEL_PAGE_COPY,
+  HOSTEL_ROUTES,
+  HOSTEL_TOAST_SUMMARIES
+} from '../../../../constants/hostel.constants';
+import { HostelAllocation, ReallocationRequest, StatusBadge } from '../../../../constants/hostel.types';
+import { HostelService } from '../../../../services/hostel.service';
 import { ButtonComponent } from '../../../../shared/components/button/button.component';
-import { ReturningFlowService } from '../../returning-flow.service';
+import { StatusIndicatorComponent } from '../../../../shared/components/status-indicator/status-indicator.component';
+import {
+  describeBedLocation,
+  describePreferredPlace,
+  isCancellableReallocation,
+  resolveReallocationStatusBadge
+} from '../../../../utility/hostel-format';
+import { resolveHttpErrorMessage } from '../../../../utility/http-error-message';
+import { MoveRequestDialogComponent } from '../../components/move-request-dialog/move-request-dialog.component';
 
 @Component({
   selector: 'app-returning-hostel',
   standalone: true,
-  imports: [CommonModule, FormsModule, ButtonComponent],
-  providers: [MessageService],
+  imports: [DatePipe, ButtonComponent, StatusIndicatorComponent, MoveRequestDialogComponent],
   templateUrl: './returning-hostel.component.html',
   styleUrl: './returning-hostel.component.scss'
 })
 export class ReturningHostelComponent implements OnInit {
-  readonly flow = inject(ReturningFlowService);
+  readonly copy = HOSTEL_PAGE_COPY;
 
-  private readonly messageService = inject(MessageService);
+  readonly dateFormats = HOSTEL_DATE_FORMATS;
 
-  readonly isSubmitting = signal(false);
+  readonly allocation = signal<HostelAllocation | null>(null);
 
-  readonly draft = computed(() => this.flow.hostelApplicationDraft());
+  readonly requests = signal<ReallocationRequest[]>([]);
 
-  readonly state = computed(() => this.flow.effectiveHostelStatus());
+  readonly isLoadingAllocation = signal(true);
 
-  readonly canSubmit = computed(() => {
-    const d = this.draft();
-    const requiresRoomSelection = this.flow.availableRoomOptions().length > 0;
-    return !!d.academicSession && !!d.preferredHostel && (!requiresRoomSelection || !!d.preferredBlock) && d.acknowledged;
-  });
+  readonly isLoadingRequests = signal(true);
+
+  readonly cancellingRequestId = signal<number | null>(null);
+
+  readonly isMoveDialogVisible = signal(false);
+
+  readonly hasPendingRequest = computed(() => this.requests().some((request) => isCancellableReallocation(request)));
+
+  readonly canRequestMove = computed(() => this.allocation() !== null && !this.hasPendingRequest());
+
+  constructor(
+    private readonly hostelService: HostelService,
+    private readonly messageService: MessageService,
+    private readonly router: Router,
+    private readonly destroyRef: DestroyRef
+  ) {
+  }
 
   ngOnInit(): void {
-    void Promise.allSettled([
-      this.flow.loadStudentDashboard(),
-      this.flow.loadHostelAllocation(),
-      this.flow.loadHostelOptions()
-    ]);
+    this.loadAllocation();
+    this.loadRequests();
   }
 
-  startRequest(): void {
-    this.flow.startHostelModificationRequest();
+  openMoveDialog(): void {
+    this.isMoveDialogVisible.set(true);
   }
 
-  backToRoom(): void {
-    this.flow.setHostelApplicationStatus('allocated');
+  openExeats(): void {
+    this.router.navigateByUrl(HOSTEL_ROUTES.exeatsUrl).catch(() => {});
   }
 
-  updateField<K extends keyof ReturnType<ReturningFlowService['hostelApplicationDraft']>>(key: K, value: ReturnType<ReturningFlowService['hostelApplicationDraft']>[K]): void {
-    this.flow.updateHostelDraft({ [key]: value } as any);
+  onRequestCreated(request: ReallocationRequest): void {
+    this.requests.update((requests) => [request, ...requests]);
   }
 
-  async submit(): Promise<void> {
-    if (!this.canSubmit()) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Hostel',
-        detail: 'Please complete all required fields and acknowledge hostel rules.'
-      });
+  cancelRequest(request: ReallocationRequest): void {
+    if (this.cancellingRequestId() !== null) {
       return;
     }
-    this.isSubmitting.set(true);
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    const result = this.flow.submitHostelApplication(this.draft());
-    this.isSubmitting.set(false);
-    this.messageService.add({
-      severity: result.ok ? 'success' : 'warn',
-      summary: 'Hostel',
-      detail: result.message
+
+    this.cancellingRequestId.set(request.id);
+    this.hostelService.cancelReallocationRequest(request.id).pipe(
+      catchError((error: unknown) => {
+        this.notify('error', resolveHttpErrorMessage(error, HOSTEL_MESSAGES.moveRequestCancelFailed));
+        return EMPTY;
+      }),
+      finalize(() => this.cancellingRequestId.set(null)),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe((cancelledRequest) => {
+      this.replaceRequest(cancelledRequest);
+      this.notify('success', HOSTEL_MESSAGES.moveRequestCancelled);
     });
   }
 
-  printHostelSlip(): void {
-    const room = this.flow.hostelAllocation();
-    const lines = [
-      'Hostel Slip',
-      `Student: ${this.flow.studentName()}`,
-      `Matric: ${this.flow.matricNo()}`,
-      `Session: ${this.flow.session()}`,
-      `Hostel: ${room.hostelName}`,
-      `Block: ${room.block}`,
-      `Room: ${room.roomNumber}`,
-      `Bed: ${room.bed}`
-    ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `hostel-slip-${this.flow.matricNo().replace(/[^\w-]/g, '-')}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+  statusBadge(request: ReallocationRequest): StatusBadge {
+    return resolveReallocationStatusBadge(request.status);
+  }
+
+  currentPlace(request: ReallocationRequest): string {
+    return describeBedLocation(request.current);
+  }
+
+  preferredPlace(request: ReallocationRequest): string {
+    return describePreferredPlace(request);
+  }
+
+  allocatedPlace(request: ReallocationRequest): string {
+    return describeBedLocation(request.allocated);
+  }
+
+  canCancel(request: ReallocationRequest): boolean {
+    return isCancellableReallocation(request);
+  }
+
+  private loadAllocation(): void {
+    this.isLoadingAllocation.set(true);
+    this.hostelService.getMyAllocation().pipe(
+      catchError((error: unknown) => {
+        this.notify('error', resolveHttpErrorMessage(error, HOSTEL_MESSAGES.allocationLoadFailed));
+        return EMPTY;
+      }),
+      finalize(() => this.isLoadingAllocation.set(false)),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe((allocation) => this.allocation.set(allocation));
+  }
+
+  private loadRequests(): void {
+    this.isLoadingRequests.set(true);
+    this.hostelService.getMyReallocationRequests({
+      page: HOSTEL_PAGE_CONFIG.defaultPageNumber,
+      pageSize: HOSTEL_PAGE_CONFIG.reallocationPageSize
+    }).pipe(
+      catchError((error: unknown) => {
+        this.notify('error', resolveHttpErrorMessage(error, HOSTEL_MESSAGES.requestsLoadFailed));
+        return EMPTY;
+      }),
+      finalize(() => this.isLoadingRequests.set(false)),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe((response) => this.requests.set(response.data ?? []));
+  }
+
+  private replaceRequest(updatedRequest: ReallocationRequest): void {
+    this.requests.update((requests) =>
+      requests.map((request) => request.id === updatedRequest.id ? updatedRequest : request)
+    );
+  }
+
+  private notify(severity: 'success' | 'error', detail: string): void {
+    this.messageService.add({ severity, summary: HOSTEL_TOAST_SUMMARIES.hostel, detail });
   }
 }

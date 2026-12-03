@@ -106,6 +106,7 @@ export class AppMenu implements OnInit {
                 this.createNavItem('Dashboard', 'pi pi-th-large', `${baseUrl}/dashboard`, 'dashboard'),
                 this.createNavItem('Profile', 'pi pi-user', `${baseUrl}/profile`, 'profile'),
                 this.createNavItem('Payments', 'pi pi-credit-card', `${baseUrl}/payment`, 'payment'),
+                this.createNavItem('Payment History', 'pi pi-receipt', `${baseUrl}/payment-history`, 'payment'),
                 this.createNavItem('Courses', 'pi pi-book', `${baseUrl}/courses`, 'courses'),
                 {
                     label: 'Log Out',
@@ -124,6 +125,7 @@ export class AppMenu implements OnInit {
                 this.createNavItem('Payments', 'pi pi-credit-card', `${baseUrl}/payment`, 'payment'),
                 this.createNavItem('CGPA Tracker', 'pi pi-chart-line', `${baseUrl}/cgpa-tracker`, 'cgpaTracker'),
                 this.createNavItem('Hostel', 'pi pi-home', `${baseUrl}/hostel`, 'hostel'),
+                this.createNavItem('Exeats', 'pi pi-calendar', `${baseUrl}/exeats`, 'hostel'),
                 this.createNavItem('Profile', 'pi pi-user', `${baseUrl}/profile`, 'profile'),
                 {
                     label: 'Log Out',

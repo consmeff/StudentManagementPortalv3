@@ -86,16 +86,22 @@
       type="button"
       class="secondary-btn"
       *ngIf="hasPaidSchoolFeeInstallment()"
-      (click)="downloadReceipt()" [disabled]="receiptDownloads.activeDownloadKey() !== null"
+      (click)="downloadFullReceipt()" [disabled]="receiptDownloads.activeDownloadKey() !== null"
     >
       Download Receipt
+    </button>
+    <button pButton type="button" class="secondary-btn" (click)="openPaymentHistory()">
+      View Payment History
     </button>
   </div>
 
   <ng-template #fullyPaidAction>
     <div class="actions">
-      <button pButton type="button" class="secondary-btn" (click)="downloadReceipt()" [disabled]="receiptDownloads.activeDownloadKey() !== null">
+      <button pButton type="button" class="secondary-btn" (click)="downloadFullReceipt()" [disabled]="receiptDownloads.activeDownloadKey() !== null">
         Download Full Receipt
+      </button>
+      <button pButton type="button" class="secondary-btn" (click)="openPaymentHistory()">
+        View Payment History
       </button>
     </div>
   </ng-template>
