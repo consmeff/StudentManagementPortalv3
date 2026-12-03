@@ -1,0 +1,114 @@
+<p-dialog
+  [header]="copy.exeatDialogTitle"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="dialogStyle"
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+>
+  <form class="hostel-form" (ngSubmit)="submit()">
+    <div class="form-field">
+      <label for="exeat-type">Exeat type <span class="required-mark">*</span></label>
+      <select id="exeat-type" name="exeatType" [ngModel]="draft().exeatType" (ngModelChange)="updateField('exeatType', $event)">
+        <option [ngValue]="null" disabled>Select type</option>
+        @for (option of exeatTypeOptions; track option.value) {
+          <option [ngValue]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="exeat-reason">Reason <span class="required-mark">*</span></label>
+      <textarea
+        id="exeat-reason"
+        name="reason"
+        rows="3"
+        [ngModel]="draft().reason"
+        (ngModelChange)="updateField('reason', $event)"
+      ></textarea>
+    </div>
+
+    <div class="form-field">
+      <label for="exeat-destination">Destination address <span class="required-mark">*</span></label>
+      <input
+        id="exeat-destination"
+        name="destination"
+        type="text"
+        [ngModel]="draft().destination"
+        (ngModelChange)="updateField('destination', $event)"
+      />
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="exeat-depart">Departure <span class="required-mark">*</span></label>
+        <input
+          id="exeat-depart"
+          name="departAt"
+          type="datetime-local"
+          [ngModel]="draft().departAt"
+          (ngModelChange)="updateField('departAt', $event)"
+        />
+      </div>
+      <div class="form-field">
+        <label for="exeat-return">Return <span class="required-mark">*</span></label>
+        <input
+          id="exeat-return"
+          name="returnAt"
+          type="datetime-local"
+          [min]="draft().departAt"
+          [ngModel]="draft().returnAt"
+          (ngModelChange)="updateField('returnAt', $event)"
+        />
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="exeat-contact-phone">Your phone number <span class="required-mark">*</span></label>
+      <input
+        id="exeat-contact-phone"
+        name="contactPhone"
+        type="tel"
+        inputmode="tel"
+        [ngModel]="draft().contactPhone"
+        (ngModelChange)="updateField('contactPhone', $event)"
+      />
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label for="exeat-guardian-name">Guardian name</label>
+        <input
+          id="exeat-guardian-name"
+          name="guardianName"
+          type="text"
+          [ngModel]="draft().guardianName"
+          (ngModelChange)="updateField('guardianName', $event)"
+        />
+      </div>
+      <div class="form-field">
+        <label for="exeat-guardian-phone">Guardian phone</label>
+        <input
+          id="exeat-guardian-phone"
+          name="guardianPhone"
+          type="tel"
+          inputmode="tel"
+          [ngModel]="draft().guardianPhone"
+          (ngModelChange)="updateField('guardianPhone', $event)"
+        />
+      </div>
+    </div>
+
+    @if (validationMessage()) {
+      <small class="error-text">{{ validationMessage() }}</small>
+    }
+
+    <div class="dialog-actions">
+      <app-button variant="outline" (buttonClick)="close()">{{ copy.close }}</app-button>
+      <app-button type="submit" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? copy.submitting : copy.submit }}
+      </app-button>
+    </div>
+  </form>
+</p-dialog>

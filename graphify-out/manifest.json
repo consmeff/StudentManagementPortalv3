@@ -149,11 +149,6 @@
     "ast_hash": "c7d21602f4ecdbf272f47b024c185cec",
     "semantic_hash": "c7d21602f4ecdbf272f47b024c185cec"
   },
-  "src/app/data/application/student-hostel.dto.ts": {
-    "mtime": 1783257813.3409164,
-    "ast_hash": "b9548e8dc59655bbb3ce7ffa1007a393",
-    "semantic_hash": "b9548e8dc59655bbb3ce7ffa1007a393"
-  },
   "src/app/data/application/student-results.dto.ts": {
     "mtime": 1783246979.521407,
     "ast_hash": "699655defaef914b3535c90dfa2d9aaf",
@@ -255,9 +250,9 @@
     "semantic_hash": ""
   },
   "src/app/features/returning-student/pages/returning-hostel/returning-hostel.component.ts": {
-    "mtime": 1783257881.2274413,
-    "ast_hash": "e9dd61b626377343e03961b2022dc5ae",
-    "semantic_hash": "e9dd61b626377343e03961b2022dc5ae"
+    "mtime": 1796322109.4458659,
+    "ast_hash": "8ac738df67b27f7acae33db5dbbc4c83",
+    "semantic_hash": ""
   },
   "src/app/features/returning-student/pages/returning-payment/returning-payment.component.ts": {
     "mtime": 1796063968.4306288,
@@ -275,14 +270,14 @@
     "semantic_hash": "a191450ecd4a0d11d64b31a7146bd350"
   },
   "src/app/features/returning-student/returning-flow.service.ts": {
-    "mtime": 1794597800.973481,
-    "ast_hash": "bdd84ba5bc7d9b6554d312ee15b515e1",
+    "mtime": 1796322346.043896,
+    "ast_hash": "ed40e083a6fb418751cecd0298999ce9",
     "semantic_hash": ""
   },
   "src/app/features/returning-student/returning-student.routes.ts": {
-    "mtime": 1778191417.9481242,
-    "ast_hash": "f5726a761219ec9353259b57e7d5cef7",
-    "semantic_hash": "f5726a761219ec9353259b57e7d5cef7"
+    "mtime": 1796322233.9472828,
+    "ast_hash": "1b777462eca918b16669a0550fe758a8",
+    "semantic_hash": ""
   },
   "src/app/features/shared/portal-entry-stub.component.ts": {
     "mtime": 1776783659.4877152,
@@ -320,8 +315,8 @@
     "semantic_hash": "c2ab917b13f409dd24f15441ce287b00"
   },
   "src/app/layout/component/app.menu.ts": {
-    "mtime": 1796288330.2792902,
-    "ast_hash": "ce1c24de0bea6699b7436921cf8eac12",
+    "mtime": 1796322233.9492784,
+    "ast_hash": "abfa1b830c74c31266f67e1c3e270b10",
     "semantic_hash": ""
   },
   "src/app/layout/component/app.menuitem.ts": {
@@ -330,13 +325,13 @@
     "semantic_hash": "2308fe8f04398ed2041b829a55e7e8d5"
   },
   "src/app/layout/component/app.sidebar.ts": {
-    "mtime": 1796288330.2782931,
-    "ast_hash": "71d7d27a3613d8e8bda559a7dcaad83f",
+    "mtime": 1796322233.9482818,
+    "ast_hash": "0b9263eea67f6ade48387d3d2d58fb53",
     "semantic_hash": ""
   },
   "src/app/layout/component/app.topbar.ts": {
-    "mtime": 1796288330.2792902,
-    "ast_hash": "8016e911315da1fdb47b6c02ff1aae76",
+    "mtime": 1796322233.9492784,
+    "ast_hash": "25dbcde959c7d2d8f6e0497394d7284b",
     "semantic_hash": ""
   },
   "src/app/layout/service/layout.service.ts": {
@@ -415,8 +410,8 @@
     "semantic_hash": "2b2637fa956769e3b5bf0a147a437924"
   },
   "src/app/services/application.service.ts": {
-    "mtime": 1796288311.042786,
-    "ast_hash": "d04a106ca03fbaa61990387ec7afb07c",
+    "mtime": 1796322279.866888,
+    "ast_hash": "086d3f373e22bcd9eec1890de72043dd",
     "semantic_hash": ""
   },
   "src/app/services/auth.guard.guard.ts": {
@@ -785,9 +780,9 @@
     "semantic_hash": ""
   },
   "src/app/features/returning-student/pages/returning-hostel/returning-hostel.component.html": {
-    "mtime": 1783257864.2385402,
-    "ast_hash": "01ccb7033f192e74bcd50705453c4594",
-    "semantic_hash": "01ccb7033f192e74bcd50705453c4594"
+    "mtime": 1796322130.9165156,
+    "ast_hash": "7b300b918aa6cda0bf77347c119eca67",
+    "semantic_hash": ""
   },
   "src/app/features/returning-student/pages/returning-payment/returning-payment.component.html": {
     "mtime": 1796063968.7025118,
@@ -1140,8 +1135,8 @@
     "semantic_hash": ""
   },
   "src/app/constants/http-error.constants.ts": {
-    "mtime": 1794431012.1702952,
-    "ast_hash": "40f3f609d1f939b45af2dd05a310c8a6",
+    "mtime": 1796321972.8970141,
+    "ast_hash": "1ca0149460c98224b7f47e94b0a91eb9",
     "semantic_hash": ""
   },
   "src/app/constants/student-profile.constants.ts": {
@@ -1170,8 +1165,8 @@
     "semantic_hash": ""
   },
   "src/app/utility/http-error-message.ts": {
-    "mtime": 1794431014.718841,
-    "ast_hash": "bfbe7dee68caf5f37036cf1bae4d0953",
+    "mtime": 1796322424.0620294,
+    "ast_hash": "ee5c773932e2b9b55c8661206fcdf0e8",
     "semantic_hash": ""
   },
   "src/app/utility/student-profile.ts": {
@@ -1197,6 +1192,76 @@
   "Docs/profile-section-card.component.md": {
     "mtime": 1794473750.1941838,
     "ast_hash": "5f98a119c8000fabc10d2768022aae82",
+    "semantic_hash": ""
+  },
+  "src/app/constants/hostel.constants.ts": {
+    "mtime": 1796322218.5152533,
+    "ast_hash": "412c4d8fc4d9c8487ea44e5d4eb07142",
+    "semantic_hash": ""
+  },
+  "src/app/constants/hostel.types.ts": {
+    "mtime": 1796321939.0660615,
+    "ast_hash": "903601edcd9dc28ed249b2402105b29a",
+    "semantic_hash": ""
+  },
+  "src/app/features/returning-student/components/exeat-application-dialog/exeat-application-dialog.component.ts": {
+    "mtime": 1796322072.9188187,
+    "ast_hash": "22e949d8f31720585302dfa7be302779",
+    "semantic_hash": ""
+  },
+  "src/app/features/returning-student/components/move-request-dialog/move-request-dialog.component.ts": {
+    "mtime": 1796322034.6300273,
+    "ast_hash": "21dc9eadd539c65f2a46f823b86a428c",
+    "semantic_hash": ""
+  },
+  "src/app/features/returning-student/pages/returning-exeat-detail/returning-exeat-detail.component.ts": {
+    "mtime": 1796322218.5142555,
+    "ast_hash": "fe7bd11383c1a6c55db786cbe6513325",
+    "semantic_hash": ""
+  },
+  "src/app/features/returning-student/pages/returning-exeats/returning-exeats.component.ts": {
+    "mtime": 1796322148.898446,
+    "ast_hash": "ea5ac0228221bd69c11c5ffddc853fca",
+    "semantic_hash": ""
+  },
+  "src/app/features/returning-student/services/exeat-cancellation.service.ts": {
+    "mtime": 1796322170.8192916,
+    "ast_hash": "47aa180133c7333d0c5029d75a244161",
+    "semantic_hash": ""
+  },
+  "src/app/services/hostel.service.ts": {
+    "mtime": 1796321991.3449857,
+    "ast_hash": "e71de2eaa2ace1aa54c86e04c8d7c3e0",
+    "semantic_hash": ""
+  },
+  "src/app/utility/hostel-format.ts": {
+    "mtime": 1796322009.3938334,
+    "ast_hash": "02120f2d2d60e603d30fee9167671877",
+    "semantic_hash": ""
+  },
+  "angular-hostel-guide.md": {
+    "mtime": 1796321594.8080416,
+    "ast_hash": "7d7bf14066db2c7937acb4470973edb5",
+    "semantic_hash": ""
+  },
+  "src/app/features/returning-student/components/exeat-application-dialog/exeat-application-dialog.component.html": {
+    "mtime": 1796322073.290369,
+    "ast_hash": "de04d9dc4c5e2d7901383372c7f40aa2",
+    "semantic_hash": ""
+  },
+  "src/app/features/returning-student/components/move-request-dialog/move-request-dialog.component.html": {
+    "mtime": 1796322034.7698753,
+    "ast_hash": "0ef1efdeffab0c2dfdf9e41812a839e2",
+    "semantic_hash": ""
+  },
+  "src/app/features/returning-student/pages/returning-exeat-detail/returning-exeat-detail.component.html": {
+    "mtime": 1796322218.47935,
+    "ast_hash": "08dc1b21be48ad212f301299445522a0",
+    "semantic_hash": ""
+  },
+  "src/app/features/returning-student/pages/returning-exeats/returning-exeats.component.html": {
+    "mtime": 1796322170.9569514,
+    "ast_hash": "5b5fb9df719eece6ec4ac2db30dcf4a9",
     "semantic_hash": ""
   }
 }

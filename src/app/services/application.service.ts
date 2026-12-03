@@ -18,12 +18,6 @@ import { PreRegistrationDataDTO } from '../data/application/preregistrationdatad
 import { RegistrantDataDTO, StudentSingleResponse } from '../data/application/registrantdatadto';
 import { StudentDashboardResponse } from '../data/application/student-dashboard.dto';
 import { StudentCgpaTrendResponse } from '../data/application/student-cgpa-trend.dto';
-import {
-  StudentHostelAllocation,
-  StudentHostelListResponse,
-  StudentHostelOption,
-  StudentHostelRoomOption
-} from '../data/application/student-hostel.dto';
 import { StudentResultsResponse } from '../data/application/student-results.dto';
 import { StudentProfileUpdatePayload } from '../data/application/student-profile.dto';
 import {
@@ -63,10 +57,6 @@ export class ApplicationService {
   private readonly studentProfileEndpoint = `${this.apiRoot}/api/v1/students/single`;
 
   private readonly studentProfileUpdateEndpoint = `${this.apiRoot}/api/v1/students/profile`;
-
-  private readonly studentHostelAllocationEndpoint = `${this.apiRoot}/api/v1/hostels/students/allocation`;
-
-  private readonly hostelsEndpoint = `${this.apiRoot}/api/v1/hostels`;
 
   constructor(private http: HttpClient) { }
 
@@ -144,18 +134,6 @@ export class ApplicationService {
   getStudentCgpaTrend(): Observable<StudentCgpaTrendResponse> {
     return this.http.get<unknown>(`${this.apiRoot}/api/v1/students/cgpa-trend`).pipe(
       map((response) => this.normalizeStudentCgpaTrendResponse(response))
-    );
-  }
-
-  getStudentHostelAllocation(): Observable<StudentHostelAllocation> {
-    return this.http.get<unknown>(this.studentHostelAllocationEndpoint).pipe(
-      map((response) => this.normalizeStudentHostelAllocationResponse(response))
-    );
-  }
-
-  getHostels(): Observable<StudentHostelListResponse> {
-    return this.http.get<unknown>(this.hostelsEndpoint).pipe(
-      map((response) => this.normalizeStudentHostelsResponse(response))
     );
   }
 
@@ -753,151 +731,6 @@ export class ApplicationService {
       total_due: this.readNumber(value, 'total_due'),
       number_of_payments: this.readNumber(value, 'number_of_payments'),
       status: this.readString(value, 'status')
-    };
-  }
-
-  private normalizeStudentHostelAllocationResponse(response: unknown): StudentHostelAllocation {
-    const rawResponse = this.getNestedRecord(response, 'data') ?? this.toRecord(response);
-    const hostelRecord = this.getNestedRecord(rawResponse, 'hostel');
-    const blockRecord = this.getNestedRecord(rawResponse, 'block');
-    const roomRecord = this.getNestedRecord(rawResponse, 'room');
-    const bedRecord = this.getNestedRecord(rawResponse, 'bed');
-
-    return {
-      hostelName: this.readFirstDisplayValue(
-        rawResponse['hostel_name'],
-        rawResponse['hostel'],
-        rawResponse['hostel_label'],
-        hostelRecord?.['name'],
-        hostelRecord?.['hostel_name']
-      ),
-      block: this.readFirstDisplayValue(
-        rawResponse['block'],
-        rawResponse['block_name'],
-        rawResponse['hostel_block'],
-        blockRecord?.['name'],
-        roomRecord?.['block'],
-        roomRecord?.['block_name']
-      ),
-      roomNumber: this.readFirstDisplayValue(
-        rawResponse['room_number'],
-        rawResponse['room_no'],
-        rawResponse['room'],
-        roomRecord?.['number'],
-        roomRecord?.['room_number'],
-        roomRecord?.['name']
-      ),
-      floor: this.readFirstDisplayValue(
-        rawResponse['floor'],
-        rawResponse['floor_name'],
-        roomRecord?.['floor'],
-        roomRecord?.['floor_name']
-      ),
-      roomType: this.readFirstDisplayValue(
-        rawResponse['room_type'],
-        rawResponse['type'],
-        roomRecord?.['room_type'],
-        roomRecord?.['type']
-      ),
-      bed: this.readFirstDisplayValue(
-        rawResponse['bed'],
-        rawResponse['bed_number'],
-        rawResponse['student_bed'],
-        bedRecord?.['name'],
-        bedRecord?.['bed_number'],
-        roomRecord?.['bed'],
-        roomRecord?.['bed_number']
-      )
-    };
-  }
-
-  private normalizeStudentHostelsResponse(response: unknown): StudentHostelListResponse {
-    const rawResponse = this.toRecord(response);
-    const source = Array.isArray(rawResponse['results'])
-      ? rawResponse['results']
-      : Array.isArray(rawResponse['data'])
-        ? rawResponse['data']
-        : Array.isArray(response)
-          ? response
-          : [];
-
-    return {
-      count: this.readNumber(rawResponse, 'count') || source.length,
-      next: this.readNullableString(rawResponse, 'next'),
-      previous: this.readNullableString(rawResponse, 'previous'),
-      results: source.map((entry) => this.normalizeStudentHostelOption(entry))
-    };
-  }
-
-  private normalizeStudentHostelOption(source: unknown): StudentHostelOption {
-    const rawSource = this.toRecord(source);
-    const rooms = this.readStudentHostelRoomOptions(rawSource);
-    const roomCount = this.readNumber(rawSource, 'number_of_rooms') || rooms.length;
-
-    return {
-      id: this.readFirstDisplayValue(rawSource['id'], rawSource['slug'], rawSource['name']),
-      name: this.readFirstDisplayValue(rawSource['name'], rawSource['hostel_name']),
-      roomCount,
-      rooms
-    };
-  }
-
-  private readStudentHostelRoomOptions(source: Record<string, unknown>): StudentHostelRoomOption[] {
-    const possibleKeys = ['rooms', 'available_rooms', 'room_numbers'];
-
-    for (const key of possibleKeys) {
-      const value = source[key];
-      if (!Array.isArray(value)) {
-        continue;
-      }
-
-      return value
-        .map((entry) => this.normalizeStudentHostelRoomOption(entry))
-        .filter((entry) => entry !== null);
-    }
-
-    return [];
-  }
-
-  private normalizeStudentHostelRoomOption(source: unknown): StudentHostelRoomOption | null {
-    if (typeof source === 'string' && source.trim().length > 0) {
-      return {
-        value: source.trim(),
-        label: source.trim()
-      };
-    }
-
-    if (typeof source === 'number' && Number.isFinite(source)) {
-      const value = String(source);
-      return {
-        value,
-        label: value
-      };
-    }
-
-    const rawSource = this.toRecord(source);
-    const value = this.readFirstDisplayValue(
-      rawSource['room_number'],
-      rawSource['number'],
-      rawSource['name'],
-      rawSource['label'],
-      rawSource['id']
-    );
-
-    if (!value) {
-      return null;
-    }
-
-    const label = this.readFirstDisplayValue(
-      rawSource['label'],
-      rawSource['room_number'],
-      rawSource['number'],
-      rawSource['name']
-    ) || value;
-
-    return {
-      value,
-      label
     };
   }
 

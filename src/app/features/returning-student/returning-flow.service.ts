@@ -3,7 +3,6 @@ import { firstValueFrom } from 'rxjs';
 import { StudentCgpaTrendResponse } from '../../data/application/student-cgpa-trend.dto';
 import { StudentFeePlan, StudentSchoolFeeStatus } from '../../data/application/student-fees.dto';
 import { StudentDashboardAnnouncement, StudentDashboardResponse } from '../../data/application/student-dashboard.dto';
-import { StudentHostelAllocation, StudentHostelOption, StudentHostelRoomOption } from '../../data/application/student-hostel.dto';
 import { StudentResultsResponse } from '../../data/application/student-results.dto';
 import { StudentSingleData } from '../../data/application/registrantdatadto';
 import {
@@ -89,25 +88,6 @@ export type FeeItem = {
   referenceId: string;
 };
 
-export type HostelApplicationStatus = 'request' | 'pending' | 'allocated';
-
-export type HostelApplicationPayload = {
-  academicSession: string;
-  preferredHostel: string;
-  preferredBlock: string;
-  specialNeeds: string;
-  acknowledged: boolean;
-};
-
-export type HostelAllocation = {
-  hostelName: string;
-  block: string;
-  roomNumber: string;
-  floor: string;
-  roomType: string;
-  bed: string;
-};
-
 export type ReturningProfileTab = 'overview' | 'personal' | 'account';
 
 export type ProfileOverviewData = {
@@ -156,27 +136,6 @@ export class ReturningFlowService {
 
   readonly activeProfileTab = signal<ReturningProfileTab>('overview');
 
-  readonly hostelApplicationStatus = signal<HostelApplicationStatus>('request');
-
-  readonly hostelApplicationDraft = signal<HostelApplicationPayload>({
-    academicSession: '',
-    preferredHostel: '',
-    preferredBlock: '',
-    specialNeeds: '',
-    acknowledged: false
-  });
-
-  readonly hostelApplicationDate = signal<Date | null>(null);
-
-  readonly hostelAllocation = signal<HostelAllocation>({
-    hostelName: '',
-    block: '',
-    roomNumber: '',
-    floor: '',
-    roomType: '',
-    bed: ''
-  });
-
   readonly cumulativeGpa = signal(0);
 
   readonly gpaClass = signal('');
@@ -209,10 +168,6 @@ export class ReturningFlowService {
 
   readonly loadingStudentCgpaTrend = signal(false);
 
-  readonly loadingHostelAllocation = signal(false);
-
-  readonly loadingHostelOptions = signal(false);
-
   readonly studentFeePlan = signal<StudentFeePlan | null>(null);
 
   readonly studentSchoolFeeStatus = signal<StudentSchoolFeeStatus | null>(null);
@@ -226,12 +181,6 @@ export class ReturningFlowService {
   readonly studentResults = signal<StudentResultsResponse | null>(null);
 
   readonly studentCgpaTrend = signal<StudentCgpaTrendResponse | null>(null);
-
-  readonly hasLoadedHostelAllocation = signal(false);
-
-  readonly hasLoadedHostelOptions = signal(false);
-
-  readonly availableHostels = signal<StudentHostelOption[]>([]);
 
   readonly availableCourses = signal<AvailableCourse[]>([]);
 
@@ -415,8 +364,6 @@ export class ReturningFlowService {
 
   readonly resultSemesterOptions = signal<string[]>([]);
 
-  readonly hostelSessionOptions = signal<string[]>([]);
-
   readonly cgpaThresholds = signal<CgpaThreshold[]>([
     { scoreRange: '70 - 100', letterGrade: 'A', gradePoint: '5', cgpaRange: '4.50 - 5.00', classOfDegree: 'First Class' },
     { scoreRange: '60 - 69', letterGrade: 'B', gradePoint: '4', cgpaRange: '3.50 - 4.49', classOfDegree: 'Second Class Upper', highlighted: true },
@@ -455,18 +402,6 @@ export class ReturningFlowService {
   readonly mandatoryFees = computed(() => this.fees().filter((fee) => fee.type === 'mandatory'));
 
   readonly optionalFees = computed(() => this.fees().filter((fee) => fee.type === 'optional'));
-
-  readonly effectiveHostelStatus = computed<HostelApplicationStatus>(() => this.hostelApplicationStatus());
-
-  readonly selectedHostelOption = computed(() => {
-    const preferredHostel = this.hostelApplicationDraft().preferredHostel;
-    return this.availableHostels().find((hostel) => hostel.id === preferredHostel) ?? null;
-  });
-
-  readonly availableRoomOptions = computed<StudentHostelRoomOption[]>(() => {
-    const selectedHostel = this.selectedHostelOption();
-    return selectedHostel?.rooms ?? [];
-  });
 
   readonly semesterResultGpa = computed<number | null>(() => this.studentResults()?.semester_gpa ?? 3.85);
 
@@ -620,51 +555,6 @@ export class ReturningFlowService {
         message: resolveHttpErrorMessage(error, RETURNING_STUDENT_PROFILE_MESSAGE.passwordFailed)
       };
     }
-  }
-
-  updateHostelDraft(patch: Partial<HostelApplicationPayload>): void {
-    const currentDraft = this.hostelApplicationDraft();
-    const shouldResetPreferredBlock =
-      typeof patch.preferredHostel === 'string' &&
-      patch.preferredHostel !== currentDraft.preferredHostel &&
-      !('preferredBlock' in patch);
-
-    this.hostelApplicationDraft.set({
-      ...currentDraft,
-      ...patch,
-      preferredBlock: shouldResetPreferredBlock ? '' : (patch.preferredBlock ?? currentDraft.preferredBlock)
-    });
-  }
-
-  startHostelModificationRequest(): void {
-    this.hostelApplicationDraft.set({
-      academicSession: this.session(),
-      preferredHostel: '',
-      preferredBlock: '',
-      specialNeeds: '',
-      acknowledged: false
-    });
-    this.hostelApplicationStatus.set('request');
-  }
-
-  submitHostelApplication(payload: HostelApplicationPayload): { ok: boolean; message: string } {
-    const selectedHostel = this.availableHostels().find((hostel) => hostel.id === payload.preferredHostel) ?? null;
-    const requiresRoomSelection = (selectedHostel?.rooms.length ?? 0) > 0;
-
-    if (!payload.academicSession || !payload.preferredHostel || (requiresRoomSelection && !payload.preferredBlock)) {
-      return { ok: false, message: 'Complete all required hostel modification fields.' };
-    }
-    if (!payload.acknowledged) {
-      return { ok: false, message: 'You must acknowledge hostel rules before submission.' };
-    }
-    this.hostelApplicationDraft.set(payload);
-    this.hostelApplicationDate.set(new Date());
-    this.hostelApplicationStatus.set('pending');
-    return { ok: true, message: 'Hostel modification request submitted successfully.' };
-  }
-
-  setHostelApplicationStatus(status: HostelApplicationStatus): void {
-    this.hostelApplicationStatus.set(status);
   }
 
   setCourseReviewState(state: CourseReviewState): void {
@@ -872,49 +762,6 @@ export class ReturningFlowService {
       this.gpaClass.set(this.resolveCgpaClassLabel(response.current_cgpa));
     } finally {
       this.loadingStudentCgpaTrend.set(false);
-    }
-  }
-
-  async loadHostelAllocation(forceReload = false): Promise<void> {
-    if (this.hasLoadedHostelAllocation() && !forceReload) {
-      return;
-    }
-
-    this.loadingHostelAllocation.set(true);
-    try {
-      const allocation = await firstValueFrom(this.appService.getStudentHostelAllocation());
-      this.setHostelAllocation(allocation);
-      this.hasLoadedHostelAllocation.set(true);
-    } catch {
-      this.hostelAllocation.set({
-        hostelName: '',
-        block: '',
-        roomNumber: '',
-        floor: '',
-        roomType: '',
-        bed: ''
-      });
-      this.hasLoadedHostelAllocation.set(true);
-    } finally {
-      this.loadingHostelAllocation.set(false);
-    }
-  }
-
-  async loadHostelOptions(forceReload = false): Promise<void> {
-    if (this.hasLoadedHostelOptions() && !forceReload) {
-      return;
-    }
-
-    this.loadingHostelOptions.set(true);
-    try {
-      const response = await firstValueFrom(this.appService.getHostels());
-      this.availableHostels.set(response.results);
-      this.hasLoadedHostelOptions.set(true);
-    } catch {
-      this.availableHostels.set([]);
-      this.hasLoadedHostelOptions.set(true);
-    } finally {
-      this.loadingHostelOptions.set(false);
     }
   }
 
@@ -1153,21 +1000,6 @@ export class ReturningFlowService {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
-  }
-
-  private setHostelAllocation(allocation: StudentHostelAllocation): void {
-    const normalizedAllocation = {
-      hostelName: allocation.hostelName,
-      block: allocation.block,
-      roomNumber: allocation.roomNumber,
-      floor: allocation.floor,
-      roomType: allocation.roomType,
-      bed: allocation.bed
-    };
-
-    this.hostelAllocation.set(normalizedAllocation);
-    const hasAllocation = Object.values(normalizedAllocation).some((value) => value.trim().length > 0);
-    this.hostelApplicationStatus.set(hasAllocation ? 'allocated' : 'request');
   }
 
   private readCurrentLevelNumber(): number | null {

@@ -168,6 +168,9 @@ export class AppTopbar implements OnDestroy {
         if (url.includes('/cgpa-tracker')) {
             return 'CGPA Tracker';
         }
+        if (url.includes('/exeats')) {
+            return 'Exeats';
+        }
         if (url.includes('/hostel')) {
             return 'Hostel';
         }
