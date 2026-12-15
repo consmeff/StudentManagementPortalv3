@@ -1,3 +1,5 @@
+@let currentAllocation = allocation();
+
 <div class="hostel-page">
   <header class="page-header">
     <div>
@@ -15,7 +17,7 @@
   <section class="page-card">
     @if (isLoadingAllocation()) {
       <p class="muted-text">{{ copy.loading }}</p>
-    } @else if (allocation(); as currentAllocation) {
+    } @else if (currentAllocation) {
       <div class="detail-grid">
         <div class="detail-item">
           <small>Hall</small>

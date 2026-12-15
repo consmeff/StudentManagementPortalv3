@@ -1,14 +1,16 @@
+@let currentExeat = exeat();
+
 <div class="hostel-page">
   <header class="page-header">
     <div>
       <h1>{{ copy.exeatDetailTitle }}</h1>
-      @if (exeat(); as currentExeat) {
+      @if (currentExeat) {
         <p class="page-subtitle">{{ currentExeat.exeat_type_display }} • {{ currentExeat.hostel.name }}</p>
       }
     </div>
     <div class="header-actions">
       <app-button variant="outline" iconClass="pi pi-arrow-left" (buttonClick)="backToExeats()">{{ copy.backToExeats }}</app-button>
-      @if (exeat(); as currentExeat) {
+      @if (currentExeat) {
         @if (canCancel()) {
           <app-button
             variant="danger"
@@ -26,7 +28,7 @@
 
   @if (isLoading()) {
     <section class="page-card"><p class="muted-text">{{ copy.loading }}</p></section>
-  } @else if (exeat(); as currentExeat) {
+  } @else if (currentExeat) {
     <section class="page-card">
       <div class="record-header">
         @if (stageBadge(); as badge) {
