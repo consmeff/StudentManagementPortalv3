@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -m 20 -w \"\\\\n[HTTP %{http_code}]\\\\n\" \"https://consmmefapi.labyeducation.com/api/v1/applicants/acceptance-fee\")",
+      "PowerShell(npx ng build --configuration development 2>&1)",
+      "Bash(npx --yes esbuild src/app/utility/naira-amount.ts --format=cjs --outfile=\"C:/Users/DELLLA~1/AppData/Local/Temp/claude/c--Users-DELL-LATITUDE-E5580-Documents-programming-projects-angular-StudentManagementPortalv3/f0b29a66-c555-48ad-bbad-43c6fe769ba9/scratchpad/naira.js\" --log-level=error)",
+      "Bash(node -e ' *)",
+      "Bash(awk '/^ *)",
+      "Bash(git checkout *)",
+      "Bash(git add *)",
+      "Bash(git ls-remote *)",
+      "Bash(git rev-list *)",
+      "Bash(graphify explain *)",
+      "Bash(cd \"c:/Users/DELL LATITUDE E5580/Documents/programming-projects/angular/new_site\" && ls -la && echo \"=== package.json ===\" && cat package.json 2>/dev/null | head -40)",
+      "Read(//c/Users/DELL LATITUDE E5580/Documents/programming-projects/angular/new_site/**)",
+      "Bash(npx ng *)",
+      "Read(//c/Program Files/Google/Chrome/Application/**)",
+      "Read(//c/Program Files \\\\\\(x86\\\\\\)/Google/Chrome/Application/**)",
+      "Read(//c/Program Files \\\\\\(x86\\\\\\)/Microsoft/Edge/Application/**)",
+      "Bash(curl -s -o /dev/null http://localhost:4321/)",
+      "Bash(echo \"--- exit: $? ---\")",
+      "Bash(curl -s -o /dev/null http://localhost:4322/)"
+    ]
+  }
+}
